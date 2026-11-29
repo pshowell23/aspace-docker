@@ -1,13 +1,44 @@
-version: '3'
+# Shared compose for every institution. One instance = one env file; INSTITUTION in it names the project.
+#   docker compose --env-file .env.<name> up -d
+# Every compose command (ps, logs, down, ...) needs --env-file .env.<name>.
+# No container_name on purpose: the project name makes container, network and volume names unique.
+name: ${INSTITUTION:?set INSTITUTION in the env file}
 services:
   aspace:
-    container_name: aspace
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.2x
+      args:
+        ASPACE_VERSION: ${ASPACE_VERSION:-2.8.1}
+        CONNECTOR_URL: ${CONNECTOR_URL:-https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.26/mysql-connector-java-8.0.26.jar}
+    restart: unless-stopped
     ports:
-      - '8080:8080'
-      - '8081:8081'
+      - '${STAFF_PORT}:8080'
+      - '${PUI_PORT}:8081'
+      - '${OAI_PORT}:8082'
+    # DECISION (B2): host.docker.internal lets the container reach host MySQL on Linux.
+    # Production composes used <hostname>:host-gateway; this replaces that if kept.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     environment:
-      APPCONFIG_DB_URL: 'jdbc:mysql://host.docker.internal:3306/archivesspace?useUnicode=true&characterEncoding=UTF-8&user=as&password=as123&useSSL=false&allowPublicKeyRetrieval=true'
+      APPCONFIG_DB_URL: 'jdbc:mysql://host.docker.internal:3306/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&user=${DB_USER}&password=${DB_PASSWORD}&useSSL=false&allowPublicKeyRetrieval=true'
+      APPCONFIG_FRONTEND_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}/staff
+      APPCONFIG_PUBLIC_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}
+      APPCONFIG_COOKIE_PREFIX: ${INSTITUTION}_
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:8089/ || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s   # ArchivesSpace takes minutes to boot; tune after B3 timing
+    # DECISION (B2): set from real `docker stats --no-stream` numbers (aspace ~0.6-1.6 GiB).
+    mem_limit: ${MEM_LIMIT:-2500m}
+    cpus: ${CPUS:-2}
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
     volumes:
       - aspace_data:/archivesspace/data
       - aspace_logs:/archivesspace/logs
