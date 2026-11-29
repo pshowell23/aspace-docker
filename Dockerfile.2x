@@ -39,7 +39,8 @@ RUN wget -q https://github.com/archivesspace-plugins/lcnaf/archive/refs/tags/v${
     mv /lcnaf-${LCNAF_VERSION} /archivesspace/plugins/lcnaf
 
 COPY ./configuration/config.rb /archivesspace/config/
-COPY ./configuration/en.yml /archivesspace/locales/public/
+# Locale text comes from ArchivesSpace itself. Per-institution overrides are bind-mounted
+# at runtime (see LOCALE_FILE in docker-compose.yml); nothing locale-related is copied here.
 COPY ./docker-startup.sh /archivesspace/startup.sh
 
 RUN chmod u+x /archivesspace/startup.sh && \

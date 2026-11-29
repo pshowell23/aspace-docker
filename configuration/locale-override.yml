@@ -1,0 +1,2 @@
+# Default (empty) text override. Instances set LOCALE_FILE in their env file to use their own.
+en: {}

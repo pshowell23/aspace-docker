@@ -17,12 +17,28 @@ and its `INSTITUTION` value names the compose project.
 
 Every compose command (`ps`, `logs`, `down`, ...) needs `--env-file .env.<name>`.
 
+## Customizing text per institution
+
+ArchivesSpace's own locale files are used as shipped, so they always match the version in the image.
+To change public-interface text for one institution, create a small YAML file with only the keys you
+change and point `LOCALE_FILE` at it (absolute path) in that institution's env file:
+
+```yaml
+en:
+  brand:
+    title: Example University Archives
+```
+
+It is mounted read-only as the `local` plugin's public locale (`plugins/local/public/locales/en.yml`).
+Restart the instance after editing (`docker compose --env-file .env.<name> restart`); if an edit does not
+show up, use `up -d --force-recreate`. Do not copy the whole stock `en.yml` into it.
+
 ## Files
 
 - `Dockerfile.2x` — ArchivesSpace 2.x line (build args `ASPACE_VERSION`, `CONNECTOR_URL`).
-- `Dockerfile` — original single-instance image, kept until Phase 1.5 is finished.
 - `docker-compose.yml` — shared compose: restart policy, healthcheck, log caps, memory/CPU limits.
 - `.env.example` — template for per-instance settings.
+- `configuration/locale-override.yml` — empty default for the text-override mount (see below).
 
 ## Tech involved
 
