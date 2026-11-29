@@ -1,19 +1,31 @@
 # PALNI ArchivesSpace Docker Image
 
-## Installation
+One shared compose file runs every institution. Each instance gets its own env file
+and compose project name.
 
-- Install MySQL and create database with user permissions per [ArchivesSpace instructions](https://archivesspace.github.io/tech-docs/provisioning/mysql.html)
-    - Insure global variable log_bin_trust_function_creators=1 
-- Change DB URL in [docker-compose.yml](/docker-compose.yml) to reflect correct credentials for DB
-- Change Frontend and Backend proxy urls to reflect "http://archivesspace.palni.org/<institution>"
-- Change mapped ports in [docker-compose.yml](/docker-compose.yml)
-- Run `$ docker-compose up`
+## Start an instance
 
-## Tech Involved
+1. Create the MySQL database and user per the
+   [ArchivesSpace instructions](https://archivesspace.github.io/tech-docs/provisioning/mysql.html).
+   The server needs `log_bin_trust_function_creators=1`.
+2. `cp .env.example .env.<name>` and fill in DB name/user/password, unique ports and proxy URLs.
+   `.env.*` files are git-ignored; never commit them.
+3. `docker compose --env-file .env.<name> -p <name> build`
+4. `docker compose --env-file .env.<name> -p <name> up -d`
+5. `docker compose -p <name> ps` should show the container as healthy (allow a few minutes on first boot).
 
-- Ubuntu 18.04
-- MySQL v8.0.25
-- Archivesspace v2.8.1
+## Files
+
+- `Dockerfile.2x` — ArchivesSpace 2.x line (build args `ASPACE_VERSION`, `CONNECTOR_URL`).
+- `Dockerfile` — original single-instance image, kept until Phase 1.5 is finished.
+- `docker-compose.yml` — shared compose: restart policy, healthcheck, log caps, memory/CPU limits.
+- `.env.example` — template for per-instance settings.
+
+## Tech involved
+
+- Ubuntu 26.04.1 / OpenJDK 8
+- ArchivesSpace v2.8.1
+- MySQL 8.4 on the host (JDBC connector under test; control is 8.0.26)
 
 ## Notes
 

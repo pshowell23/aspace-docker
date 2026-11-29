@@ -1,0 +1,51 @@
+# ArchivesSpace 2.x line (2.8.1) — Ubuntu 18.04 / OpenJDK 8.
+# Phase 2/3 add Dockerfile.3x / Dockerfile.4x alongside this file.
+#
+# Build:  docker compose --env-file .env.<name> -p <name> build
+FROM ubuntu:18.04
+
+ARG ASPACE_VERSION=2.8.1
+# Full URL of the MySQL JDBC jar. Default is the control (8.0.26, legacy coordinates).
+# Phase 1.5 test (B6): https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-connector-j-8.4.0.jar
+ARG CONNECTOR_URL=https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.26/mysql-connector-java-8.0.26.jar
+ARG LCNAF_VERSION=1.0.0
+
+EXPOSE 8080 8081 8082
+
+RUN DEBIAN_FRONTEND=noninteractive \
+    apt-get update && \
+    apt-get -y install --no-install-recommends \
+    build-essential \
+    git \
+    openjdk-8-jre-headless \
+    openjdk-8-jdk \
+    ca-certificates \
+    wget \
+    openssh-server \
+    nano \
+    unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN wget -q https://github.com/archivesspace/archivesspace/releases/download/v${ASPACE_VERSION}/archivesspace-v${ASPACE_VERSION}.zip && \
+    unzip -q archivesspace-v${ASPACE_VERSION}.zip && \
+    rm archivesspace-v${ASPACE_VERSION}.zip
+
+RUN wget -q -P /archivesspace/lib/ ${CONNECTOR_URL}
+
+RUN wget -q https://github.com/archivesspace-plugins/lcnaf/archive/refs/tags/v${LCNAF_VERSION}.zip && \
+    unzip -q v${LCNAF_VERSION}.zip && \
+    rm v${LCNAF_VERSION}.zip && \
+    rm -rf /archivesspace/plugins/lcnaf && \
+    mv /lcnaf-${LCNAF_VERSION} /archivesspace/plugins/lcnaf
+
+COPY ./configuration/config.rb /archivesspace/config/
+COPY ./configuration/en.yml /archivesspace/locales/public/
+COPY ./docker-startup.sh /archivesspace/startup.sh
+
+RUN chmod u+x /archivesspace/startup.sh && \
+    groupadd -g 1000 archivesspace && \
+    useradd -l -M -u 1000 -g archivesspace archivesspace && \
+    chown -R archivesspace:archivesspace /archivesspace
+
+USER archivesspace
+CMD [ "archivesspace/startup.sh" ]
