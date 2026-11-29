@@ -8,11 +8,11 @@ and compose project name.
 1. Create the MySQL database and user per the
    [ArchivesSpace instructions](https://archivesspace.github.io/tech-docs/provisioning/mysql.html).
    The server needs `log_bin_trust_function_creators=1`.
-2. `cp .env.example .env.<name>` and fill in DB name/user/password, unique ports and proxy URLs.
+2. `cp .env.example .env.<name>` and fill in DB name/user/password, unique ports and INSTITUTION.
    `.env.*` files are git-ignored; never commit them.
-3. `docker compose --env-file .env.<name> -p <name> build`
-4. `docker compose --env-file .env.<name> -p <name> up -d`
-5. `docker compose -p <name> ps` should show the container as healthy (allow a few minutes on first boot).
+3. `docker compose --env-file .env.<name> build`
+4. `docker compose --env-file .env.<name> up -d`
+5. `docker compose ps` should show the container as healthy (allow a few minutes on first boot).
 
 ## Files
 

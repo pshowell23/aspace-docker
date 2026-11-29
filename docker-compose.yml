@@ -20,10 +20,10 @@ services:
       - 'host.docker.internal:host-gateway'
     environment:
       APPCONFIG_DB_URL: 'jdbc:mysql://host.docker.internal:3306/${DB_NAME}?useUnicode=true&characterEncoding=UTF-8&user=${DB_USER}&password=${DB_PASSWORD}&useSSL=false&allowPublicKeyRetrieval=true'
-      APPCONFIG_FRONTEND_PROXY_URL: ${FRONTEND_PROXY_URL}
-      APPCONFIG_PUBLIC_PROXY_URL: ${PUBLIC_PROXY_URL}
+      APPCONFIG_FRONTEND_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}/staff
+      APPCONFIG_PUBLIC_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q --spider http://localhost:8080/ || exit 1']
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:8089/ || exit 1']
       interval: 30s
       timeout: 10s
       retries: 5
