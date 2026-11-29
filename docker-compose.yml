@@ -42,6 +42,9 @@ services:
     volumes:
       - aspace_data:/archivesspace/data
       - aspace_logs:/archivesspace/logs
+      # Per-institution text overrides: only the keys that differ from ArchivesSpace's own
+      # locale (e.g. en.brand.title). Set LOCALE_FILE in the env file to an absolute path.
+      - ${LOCALE_FILE:-./configuration/locale-override.yml}:/archivesspace/plugins/local/public/locales/en.yml:ro
 volumes:
   aspace_data:
   aspace_logs:
