@@ -1,6 +1,8 @@
-# Shared compose for every institution. One instance = one env file + one project name:
-#   docker compose --env-file .env.<name> -p <name> up -d
-# No container_name on purpose: -p <name> makes names, networks and volumes unique.
+# Shared compose for every institution. One instance = one env file; INSTITUTION in it names the project.
+#   docker compose --env-file .env.<name> up -d
+# Every compose command (ps, logs, down, ...) needs --env-file .env.<name>.
+# No container_name on purpose: the project name makes container, network and volume names unique.
+name: ${INSTITUTION:?set INSTITUTION in the env file}
 services:
   aspace:
     build:
