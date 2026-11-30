@@ -25,6 +25,8 @@ services:
       APPCONFIG_FRONTEND_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}/staff
       APPCONFIG_PUBLIC_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}
       APPCONFIG_COOKIE_PREFIX: ${INSTITUTION}_
+      # Public interface (PUI) on/off. Set ENABLE_PUBLIC=false for institutions that do not use it.
+      APPCONFIG_ENABLE_PUBLIC: ${ENABLE_PUBLIC:-true}
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:8089/ || exit 1']
       interval: 30s
@@ -46,5 +48,9 @@ services:
       # locale (e.g. en.brand.title). Set LOCALE_FILE in the env file to an absolute path.
       - ${LOCALE_FILE:-./configuration/locale-override.yml}:/archivesspace/plugins/local/public/locales/en.yml:ro
 volumes:
+  # Default names are <INSTITUTION>_aspace_data / _logs. Set DATA_VOLUME / LOGS_VOLUME in the env file
+  # to reuse an instance's existing volumes when they have other names (see .env.example).
   aspace_data:
+    name: ${DATA_VOLUME:-${INSTITUTION}_aspace_data}
   aspace_logs:
+    name: ${LOGS_VOLUME:-${INSTITUTION}_aspace_logs}

@@ -33,6 +33,13 @@ It is mounted read-only as the `local` plugin's public locale (`plugins/local/pu
 Restart the instance after editing (`docker compose --env-file .env.<name> restart`); if an edit does not
 show up, use `up -d --force-recreate`. Do not copy the whole stock `en.yml` into it.
 
+## Reusing existing volumes; disabling the public interface
+
+- A new instance gets volumes named `<INSTITUTION>_aspace_data` and `<INSTITUTION>_aspace_logs`. To keep an
+  instance's existing volumes (check `docker volume ls`), set `DATA_VOLUME` and `LOGS_VOLUME` in its env file.
+  Never start an instance against a volume name you have not checked: Compose creates it empty if it is missing.
+- Set `ENABLE_PUBLIC=false` for an institution that does not use the public interface (it defaults to true).
+
 ## Files
 
 - `Dockerfile.2x` — ArchivesSpace 2.x line (build args `ASPACE_VERSION`, `CONNECTOR_URL`).
