@@ -45,4 +45,4 @@ services:
 
 volumes:
   solr_data:
-    name: ${SOLR_VOLUME:-${INSTITUTION}_solr_data}
+    name: ${SOLR_VOLUME:-${INSTITUTION}_solr_data_${ASPACE_VERSION}}
