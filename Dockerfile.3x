@@ -1,0 +1,37 @@
+# ArchivesSpace 3.x line (3.2.0, 3.4.1) — Ubuntu 18.04 / OpenJDK 8, external Solr.
+FROM ubuntu:18.04
+
+ARG ASPACE_VERSION=3.4.1
+ARG CONNECTOR_URL=https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.28/mysql-connector-java-8.0.28.jar
+
+EXPOSE 8080 8081 8082
+
+RUN DEBIAN_FRONTEND=noninteractive \
+    apt-get update && \
+    apt-get -y install --no-install-recommends \
+    build-essential \
+    git \
+    openjdk-8-jre-headless \
+    openjdk-8-jdk \
+    ca-certificates \
+    wget \
+    nano \
+    unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN wget -q https://github.com/archivesspace/archivesspace/releases/download/v${ASPACE_VERSION}/archivesspace-v${ASPACE_VERSION}.zip && \
+    unzip -q archivesspace-v${ASPACE_VERSION}.zip && \
+    rm archivesspace-v${ASPACE_VERSION}.zip
+
+RUN wget -q -P /archivesspace/lib/ ${CONNECTOR_URL}
+
+COPY ./configuration/config.rb /archivesspace/config/
+COPY ./docker-startup.sh /archivesspace/startup.sh
+
+RUN chmod u+x /archivesspace/startup.sh && \
+    groupadd -g 1000 archivesspace && \
+    useradd -l -M -u 1000 -g archivesspace archivesspace && \
+    chown -R archivesspace:archivesspace /archivesspace
+
+USER archivesspace
+CMD [ "archivesspace/startup.sh" ]
