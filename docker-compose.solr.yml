@@ -1,0 +1,47 @@
+# Overlay for 3.x instances (external Solr). Enable it in the instance's env file with:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.solr.yml
+services:
+  aspace:
+    build:
+      dockerfile: Dockerfile.3x
+      args:
+        ASPACE_VERSION: ${ASPACE_VERSION:?set ASPACE_VERSION for a 3.x instance}
+        CONNECTOR_URL: ${CONNECTOR_URL:-https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.28/mysql-connector-java-8.0.28.jar}
+    depends_on:
+      solr:
+        condition: service_healthy
+    environment:
+      APPCONFIG_SOLR_URL: http://solr:8983/solr/archivesspace
+      # 3.2.0 instances currently run with false; 3.4.1 uses the default (true).
+      APPCONFIG_SOLR_VERIFY_CHECKSUMS: ${SOLR_VERIFY_CHECKSUMS:-true}
+
+  solr:
+    build:
+      context: ./solr
+      args:
+        ASPACE_VERSION: ${ASPACE_VERSION}
+    restart: unless-stopped
+    # Creates the core on first start; does nothing if it already exists.
+    command: ['solr-precreate', 'archivesspace', '/opt/solr/server/solr/configsets/archivesspace']
+    # Admin UI is reachable from the Droplet only (use an SSH tunnel).
+    ports:
+      - '127.0.0.1:${SOLR_PORT:?set SOLR_PORT for a 3.x instance}:8983'
+    volumes:
+      # The official image keeps cores and indexes under /var/solr.
+      - solr_data:/var/solr
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:8983/solr/archivesspace/admin/ping || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    mem_limit: ${SOLR_MEM_LIMIT:-1280m}
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  solr_data:
+    name: ${SOLR_VOLUME:-${INSTITUTION}_solr_data}

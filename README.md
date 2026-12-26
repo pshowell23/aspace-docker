@@ -46,6 +46,8 @@ show up, use `up -d --force-recreate`. Do not copy the whole stock `en.yml` into
 - `docker-compose.yml` — shared compose: restart policy, healthcheck, log caps, memory/CPU limits.
 - `.env.example` — template for per-instance settings.
 - `configuration/locale-override.yml` — empty default for the text-override mount (see below).
+- `Dockerfile.3x`, `docker-compose.solr.yml`, `solr/` — 3.x line with external Solr. Set `COMPOSE_FILE`,
+  `ASPACE_VERSION` and `SOLR_PORT` in the env file (see `.env.example`).
 
 ## Tech involved
 
