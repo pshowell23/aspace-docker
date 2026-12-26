@@ -40,12 +40,29 @@ show up, use `up -d --force-recreate`. Do not copy the whole stock `en.yml` into
   Never start an instance against a volume name you have not checked: Compose creates it empty if it is missing.
 - Set `ENABLE_PUBLIC=false` for an institution that does not use the public interface (it defaults to true).
 
+## Changing the version of a 3.x instance
+
+The Solr volume name includes `ASPACE_VERSION`, so a new version starts with an empty index.
+ArchivesSpace must also be told to reindex. Back up the database first, then change
+`ASPACE_VERSION` in the env file and run:
+
+```bash
+docker compose --env-file $E build
+docker compose --env-file $E down
+docker compose --env-file $E run --rm --no-deps --entrypoint bash aspace -c 'rm -rf /archivesspace/data/indexer_state /archivesspace/data/indexer_pui_state'
+docker compose --env-file $E up -d
+```
+
+Do not set `SOLR_VOLUME` to a volume created by a different version.
+
 ## Files
 
 - `Dockerfile.2x` — ArchivesSpace 2.x line (build args `ASPACE_VERSION`, `CONNECTOR_URL`).
 - `docker-compose.yml` — shared compose: restart policy, healthcheck, log caps, memory/CPU limits.
 - `.env.example` — template for per-instance settings.
 - `configuration/locale-override.yml` — empty default for the text-override mount (see below).
+- `Dockerfile.3x`, `docker-compose.solr.yml`, `solr/` — 3.x line with external Solr. Set `COMPOSE_FILE`,
+  `ASPACE_VERSION` and `SOLR_PORT` in the env file (see `.env.example`).
 
 ## Tech involved
 
