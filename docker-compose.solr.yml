@@ -12,7 +12,6 @@ services:
         condition: service_healthy
     environment:
       APPCONFIG_SOLR_URL: http://solr:8983/solr/archivesspace
-      # 3.2.0 instances currently run with false; 3.4.1 uses the default (true).
       # All current 3.x instances run with checksum verification off.
       APPCONFIG_SOLR_VERIFY_CHECKSUMS: ${SOLR_VERIFY_CHECKSUMS:-false}
       APPCONFIG_OAI_PROXY_URL: ${BASE_URL:-http://archivesspace.palni.org}/${INSTITUTION}/oai
